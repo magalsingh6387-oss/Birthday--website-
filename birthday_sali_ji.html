@@ -1,0 +1,80 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Sali Ji 🎉</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:'Poppins',sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#ffdde1,#ee9ca7)}
+    .card{background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,0.2);padding:40px;text-align:center;max-width:500px}
+    h1{color:#ff5ca8;margin-bottom:10px;font-size:32px}
+    p{font-size:18px;color:#444;margin:10px 0}
+    .emoji{font-size:26px;margin:12px 0}
+    button{margin-top:20px;padding:12px 22px;background:#ff5ca8;color:#fff;font-size:16px;border:none;border-radius:10px;cursor:pointer}
+    #confettiCanvas{position:fixed;top:0;left:0;pointer-events:none;z-index:9;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎂 Happy Birthday Sali Ji 🎉</h1>
+    <p>Wishing you lots of love, happiness, and endless smiles on your special day.</p>
+    <div class="emoji">💐🎁🥳🍫🍰</div>
+    <p>You are not just family, you are a wonderful friend too. May all your dreams come true. ❤️</p>
+    <button onclick="startConfetti()">Celebrate 🎊</button>
+    <canvas id="confettiCanvas"></canvas>
+  </div>
+  <script>
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function makeConfetti(count=100){
+      particles = [];
+      for(let i=0;i<count;i++){
+        particles.push({x:rand(0,W),y:rand(-H,0),r:rand(6,12),d:rand(1,3),color:['#ff5ca8','#ffd166','#6c5ce7','#00b894'][Math.floor(Math.random()*4)],rotate:rand(0,360)});
+      }
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      for(let p of particles){
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rotate*Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);
+        ctx.restore();
+      }
+    }
+
+    function update(){
+      for(let p of particles){
+        p.y += p.d+1.5;
+        p.x += Math.sin(p.d+p.r);
+        p.rotate += 3*p.d;
+        if(p.y>H+20){p.y = rand(-H,0); p.x = rand(0,W)}
+      }
+    }
+
+    let confettiAnim=null;
+    function startConfetti(){
+      makeConfetti();
+      let ticks=0;
+      if(confettiAnim) cancelAnimationFrame(confettiAnim);
+      (function loop(){ draw(); update(); ticks++; if(ticks<300) confettiAnim = requestAnimationFrame(loop); else ctx.clearRect(0,0,W,H); })();
+    }
+  </script>
+</body>
+</html>
